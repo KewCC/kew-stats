@@ -38,7 +38,8 @@ nav.tabs a[aria-current=page],.seg button[aria-pressed=true]{background:#000;col
 .boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(24px,3vw,40px)}
 .board h2{font-size:clamp(24px,2.6vw,34px);font-weight:600;text-transform:uppercase;margin-bottom:22px}
 .board ol{list-style:none;margin:0;padding:0}
-.pair{display:grid;gap:28px;align-content:start}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px 40px}
+.pair{display:grid;gap:20px;align-content:start}
 .board li,.bh{display:grid;grid-template-columns:40px 76px 1fr;gap:10px;align-items:baseline;padding:7px 0}
 .bh{font-weight:600;padding-bottom:10px}
 .bh span:nth-child(2){text-align:right}
@@ -205,7 +206,7 @@ function browseHTML(L){
 }
 function seasonHTML(){
   const cur=P.filter(playing).map(p=>({p,t:sum(p[4].filter(r=>r[0]===CUR))}));
-  const list=(k,f)=>cur.filter(x=>x.t[k]>0).sort((a,b)=>b.t[k]-a.t[k]||a.p[2].localeCompare(b.p[2])).slice(0,10).map((x,i)=>`<li><span class="pos">${i+1}</span><span class="val">${f(x.t)}</span><a href="#player-${x.p[1]}">${esc(x.p[2])}</a></li>`).join('');
+  const list=(k,f)=>cur.filter(x=>x.t[k]>0).sort((a,b)=>b.t[k]-a.t[k]||a.p[2].localeCompare(b.p[2])).slice(0,13).map((x,i)=>`<li><span class="pos">${i+1}</span><span class="val">${f(x.t)}</span><a href="#player-${x.p[1]}">${esc(x.p[2])}</a></li>`).join('');
   const best=(k,f)=>((META.best||{})[k]||[]).slice(0,5).map((x,i)=>{const p=byK.get(x[0]);return p?`<li><span class="pos">${i+1}</span><span class="val">${f(x)}</span><a href="#player-${p[1]}">${esc(p[2])}</a></li>`:''}).join('');
   return `<section class="band" id="season"><div class="wrap">
     <div class="sec-h"><h2>${ssn(CUR)} season so far</h2><span class="deb">${fmt(cur.length)} players have played</span></div>
@@ -228,9 +229,9 @@ function player(k){
   $('#top').innerHTML=`<div class="ph"><a class="back" href="${BACK[0]}">← ${BACK[1]}</a><h1>${esc(p[2])}${playing(p)?'<span class="badge">Playing '+ssn(CUR)+'</span>':''}</h1>
     <div class="meta">Debut ${p[3]} · ${yrs.length} season${yrs.length===1?'':'s'}${yrs.length?`, ${ssn(first)} to ${ssn(last)}`:''} · Player ID ${esc(p[1])}</div>
     ${rk.length?`<div class="honours">${rk.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</div>`;
-  const per=yrs.map(y=>({y,r:sum(rows.filter(r=>r[0]===y)).r}));
-  const mx=Math.max(1,...per.map(x=>x.r));
-  const chart=yrs.length>1?`<h3 style="font-size:22px;font-weight:600">Runs by season</h3><div class="chart" style="max-width:${yrs.length*56}px" role="img" aria-label="Runs scored each season">${per.map(x=>`<div class="${x.y===CUR?'cur':''}" style="height:${Math.max(1.5,x.r/mx*100)}%" data-t="${ssn(x.y)}: ${fmt(x.r)}"></div>`).join('')}</div><div class="axis" style="max-width:${yrs.length*56}px"><span>${ssn(first)}</span><span>${ssn(last)}</span></div>`:'';
+  const per=yrs.map(y=>{const t=sum(rows.filter(r=>r[0]===y));return {y,r:t.r,w:t.w}});
+  const bars=(title,k,unit)=>{const mx=Math.max(1,...per.map(x=>x[k]));return `<div><h3 style="font-size:22px;font-weight:600">${title}</h3><div class="chart" style="max-width:${yrs.length*56}px" role="img" aria-label="${unit} each season">${per.map(x=>`<div class="${x.y===CUR?'cur':''}" style="height:${Math.max(1.5,x[k]/mx*100)}%" data-t="${ssn(x.y)}: ${fmt(x[k])}"></div>`).join('')}</div><div class="axis" style="max-width:${yrs.length*56}px"><span>${ssn(first)}</span><span>${ssn(last)}</span></div></div>`};
+  const chart=yrs.length>1?`<div class="charts">${bars('Runs by season','r','Runs scored')}${t.w>0?bars('Wickets by season','w','Wickets taken'):''}</div>`:'';
   return `<section class="band"><div class="wrap">
     <div class="figs">
       <div class="fig"><b>${fmt(t.m)}</b><span>Matches</span></div>
