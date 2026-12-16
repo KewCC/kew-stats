@@ -1,5 +1,5 @@
 {
- "updated": "16 December 2026",
+ "updated": "17 December 2026",
  "season": 2026,
  "through": 2025,
  "order": [
@@ -12,10 +12,21 @@
   "Veterans",
   "LOC",
   "ECA XI",
-  "Twenty20"
+  "Twenty20",
+  "Women's"
  ],
- "players": 2225,
- "check": [],
+ "players": 2247,
+ "check": [
+  "New player added: Jaswal, Anj (Kew CC) - check they are not an existing player under another name",
+  "New player added: Hoopmann, Tara (Kew CC) - check they are not an existing player under another name",
+  "New player added: Vernon, Caroline (Kew CC) - check they are not an existing player under another name",
+  "New player added: Ball, Teagan (Kew CC) - check they are not an existing player under another name",
+  "New player added: Leong, Trudy (Kew CC) - check they are not an existing player under another name",
+  "New player added: Miller, Bonnie (Kew CC) - check they are not an existing player under another name",
+  "New player added: Wong, Elaine Yen Yan (Kew CC) - check they are not an existing player under another name",
+  "New player added: Farley, Erin (Kew CC) - check they are not an existing player under another name",
+  "New player added: Langtry, Abigail (Kew CC) - check they are not an existing player under another name"
+ ],
  "best": {
   "hs": [
    [
