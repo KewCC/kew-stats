@@ -95,7 +95,13 @@ th button.sort{font:inherit;font-weight:600;background:none;border:0;padding:0;c
 .stable td a{text-decoration:none;font-weight:500}.stable td a:hover{text-decoration:underline}
 .pale .tw td:first-child,.pale .tw th:first-child{background:var(--pale)}
 body.v-season #season{padding-bottom:0}
-body.v-honours main .pale .sec-h{display:none}
+body.v-honours{background:var(--pale)}
+body.v-honours header.band:not(:has(.ph)){display:none}
+body.v-honours .search,body.v-honours .stamp{display:none}
+body.v-honours #season{background:var(--pale);padding-top:0}
+body.v-honours footer.band{padding-top:0}
+body.v-honours{--bg:var(--pale)}
+body.v-honours tr.curr td,body.v-honours tr.curr td:first-child{background:#fff}
 body[class*=v-] #top{display:none}
 body[class*=v-] #top:has(.ph){display:block}
 </style>
@@ -163,7 +169,7 @@ function boardHTML(title,key,unit){
 }
 function honoursHTML(){
   return `<section class="band pale"><div class="wrap">
-    <div class="sec-h"><h2>Honour boards</h2></div>
+    <div class="sec-h"><h2>${VIEW==='honours'?'All-Time':'Honour boards'}</h2></div>
     <div class="boards">${boardHTML('Matches played','m')}${boardHTML('Runs scored','r')}${boardHTML('Wickets bowled','w')}</div>
     <p class="note"><span class="live">*</span> still playing. Every Kew senior team counts, including ${ssn(CUR)} to ${esc(META.updated)}. Ties go to the earlier debut.</p>
   </div></section>`;
@@ -268,7 +274,7 @@ function route(){
   document.body.classList.toggle('embed',h==='board');
   if(m){$('#main').innerHTML=player(m[1]);setTabs('x');window.scrollTo(0,0);return}
   $('#top').innerHTML=TOPHTML;document.title=VT[VIEW]?VT[VIEW][0]+' - Kew Cricket Club':'Kew CC player records';
-  if(VIEW==='honours') $('#main').innerHTML=honoursHTML();
+  if(VIEW==='honours') $('#main').innerHTML=honoursHTML()+seasonHTML();
   else if(VIEW==='season') $('#main').innerHTML=seasonFull();
   else if(VIEW==='players') $('#main').innerHTML=browseHTML(lastLetter);
   else {$('#main').innerHTML=home();setTabs(h==='season'?'season':'');if(h==='season'){$('#season').scrollIntoView();return}}
