@@ -106,7 +106,7 @@ def main(close=False):
         s, year = target
         teams = get(f"{B}/fixturesladders/organisations/{org}/teams?seasonId={s['id']}&{SUFFIX}") or {}
         teams = teams.get('teams', teams) if isinstance(teams, dict) else teams
-        rows_by, check = {}, []
+        rows_by, check, team_label, alias_this = {}, [], {}, {}
         byname = {}
         for p in list(known.values()):
             last = max([r[0] for r in p[3]] or [p[2]])
@@ -117,7 +117,8 @@ def main(close=False):
             lab, why = label_for(tname, cfg)
             if why == 'unknown': check.append(f"Team '{tname}' is not in teams.json - skipped")
             if not lab: continue
-            bat = {p['id']: p for p in stats('batting', org, s['id'], t['id'])}
+            team_label[t['id']] = lab
+            bat ={p['id']: p for p in stats('batting', org, s['id'], t['id'])}
             bowl = {p['id']: p for p in stats('bowling', org, s['id'], t['id'])}
             for pid in set(bat) | set(bowl):
                 rec = bat.get(pid) or bowl.get(pid)
@@ -132,12 +133,26 @@ def main(close=False):
                         alias[pid] = npid; known[npid] = [npid, nm, year, []]
                         new_players.append([npid, nm, year]); byname.setdefault(nm.lower(), []).append((year, npid))
                         check.append(f"New player added: {nm} ({tname}) - check they are not an existing player under another name")
+                alias_this[pid] = alias[pid]
                 b = bat.get(pid, {}).get('statistics') or {}; w = bowl.get(pid, {}).get('statistics') or {}
                 rows_by.setdefault(alias[pid], []).append([year, lab, max(b.get('matches', 0), w.get('matches', 0)),
                     b.get('battingInnings', 0), b.get('battingNotOuts', 0), b.get('battingAggregate', 0),
                     b.get('battingHighScore', 0) or 0, w.get('bowlingBalls', 0), w.get('bowlingMaidens', 0),
                     w.get('bowlingRuns', 0), w.get('bowlingWickets', 0)])
         rows_by = {k: combine(v) for k, v in rows_by.items()}
+        # Play Cricket's team stats sometimes count a match twice, so take each player's
+        # match count from their own match list (unique matches per counting team).
+        seen = {}   # (player, label) -> set of match ids
+        for pid, player in alias_this.items():
+            for m in get(f"{B}/scores/players/{pid}/match-performances?seasonId={s['id']}&{SUFFIX}") or []:
+                for tm in m.get('teams', []):
+                    if tm.get('id') in team_label:
+                        seen.setdefault((player, team_label[tm['id']]), set()).add(m['id'])
+        for player, rows in rows_by.items():
+            for r in rows:
+                n = len(seen.get((player, r[1]), ()))
+                if n and n != r[2]:
+                    r[2] = n
         cur = dict(season=year, alias={k: v for k, v in alias.items() if k not in base['alias']},
                    new_players=new_players, rows=rows_by, check=check)
         save('build/current.json', cur)
