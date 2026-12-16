@@ -17,7 +17,7 @@ import json, re, sys, os, time, datetime, urllib.request, urllib.error
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = "https://grassrootsapiproxy.cricket.com.au"
 SUFFIX = "jsconfig=eccn%3Atrue"
-ORDER = ['Firsts', 'Seconds', 'Thirds', 'Fourths', 'Fifths', '6ths (Juniors)', 'Veterans', 'LOC', 'ECA XI', 'Twenty20']
+ORDER = ['Firsts', 'Seconds', 'Thirds', 'Fourths', 'Fifths', '6ths (Juniors)', 'Veterans', 'LOC', 'ECA XI', 'Twenty20', "Women's"]
 
 
 def path(*p): return os.path.join(ROOT, *p)
@@ -57,8 +57,10 @@ def stats(kind, org, sid, tid):
     return out
 
 
-def label_for(name, cfg):
+def label_for(name, cfg, grade=''):
     n = (name or '').strip()
+    for r in cfg.get('grade_rules', []):          # e.g. women's teams, which Play Cricket just calls "Kew CC"
+        if re.search(r['match'], grade or ''): return r['label'], 'ok'
     if re.search(cfg['exclude'], n): return None, 'excluded'
     for r in cfg['rules']:
         if re.search(r['match'], n): return r['label'], 'ok'
@@ -106,6 +108,10 @@ def main(close=False):
         s, year = target
         teams = get(f"{B}/fixturesladders/organisations/{org}/teams?seasonId={s['id']}&{SUFFIX}") or {}
         teams = teams.get('teams', teams) if isinstance(teams, dict) else teams
+        listed = {t['id'] for t in teams}
+        for x in cfg.get('extra_teams', []):          # Kew teams Play Cricket does not list under the club
+            if x['season'] == year and x['id'] not in listed:
+                teams.append({'id': x['id'], 'name': x.get('name', x['label']), 'force_label': x['label']})
         rows_by, check, team_label, alias_this = {}, [], {}, {}
         byname = {}
         for p in list(known.values()):
@@ -114,7 +120,7 @@ def main(close=False):
         next_id = max(int(p) for p in known) + 1
         for t in teams:
             tname = t.get('name') or t.get('displayName')
-            lab, why = label_for(tname, cfg)
+            lab, why = (t['force_label'], 'ok') if t.get('force_label') else label_for(tname, cfg, (t.get('grade') or {}).get('name', ''))
             if why == 'unknown': check.append(f"Team '{tname}' is not in teams.json - skipped")
             if not lab: continue
             team_label[t['id']] = lab

@@ -1,5 +1,5 @@
 {
- "_note": "Which Play Cricket teams count, and the XI label they get. Teams matching 'exclude' are skipped (juniors). A team that matches nothing is skipped and listed in the update log so someone can add it here.",
+ "_note": "Which Play Cricket teams count, and the XI label they get. Teams matching 'exclude' are skipped (juniors). A team that matches nothing is skipped and listed in the update log so someone can add it here. 'grade_rules' match the competition name (used for the women's social teams). 'extra_teams' lists Kew teams that Play Cricket does not show under the club for a season.",
  "org_id": "fc467989-8ad8-eb11-a7ad-2818780da0cc",
  "rules": [
   {
@@ -35,5 +35,19 @@
    "label": "Twenty20"
   }
  ],
- "exclude": "(?i)^u ?\\d|under|\\d+[A-C]\\b|craig shield|iegc|academy|friday|handscombe|maxwell|murphy|trumble|crossland|^kew cc$"
+ "exclude": "(?i)^u ?\\d|under|\\d+[A-C]\\b|craig shield|iegc|academy|friday|handscombe|maxwell|murphy|trumble|crossland|^kew cc$",
+ "grade_rules": [
+  {
+   "match": "(?i)women",
+   "label": "Women's"
+  }
+ ],
+ "extra_teams": [
+  {
+   "season": 2025,
+   "id": "847e8b89-ee62-4aca-bf63-e53a20204ad6",
+   "label": "Women's",
+   "name": "Kew 1st XI (EGWC Senior Women Social T20 A)"
+  }
+ ]
 }
