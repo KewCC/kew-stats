@@ -210,7 +210,7 @@ function seasonHTML(){
     <div class="boards">
       <section class="board"><h2>Most runs</h2><div class="bh"><span>Pos</span><span>Runs</span><span>Name</span></div><ol>${list('r',t=>fmt(t.r))}</ol></section>
       <section class="board"><h2>Most wickets</h2><div class="bh"><span>Pos</span><span>Wickets</span><span>Name</span></div><ol>${list('w',t=>t.w)}</ol></section>
-      <section class="board"><h2>Most matches</h2><div class="bh"><span>Pos</span><span>Matches</span><span>Name</span></div><ol>${list('m',t=>t.m)}</ol></section>
+      <section class="board"><h2>Highest score</h2><div class="bh"><span>Pos</span><span>Score</span><span>Name</span></div><ol>${list('hs',t=>t.hs)}</ol></section>
     </div></div></section>`;
 }
 function ranks(p){
