@@ -133,7 +133,7 @@ body[class*=v-] #top:has(.ph){display:block}
 <main id="main"></main>
 
 <footer class="band"><div class="wrap">
-  Figures: the club's player profiles to 2025/26 (former club database to 2020/21, Play Cricket from 2021/22), the 84th Annual Report for 2005/06, and Play Cricket for Vets, LOC, T20 and ECA sides from 2007/08 and for the current season. All Kew senior teams count; junior teams do not. Overs before 2021/22 are whole overs, as in the club's printed reports. Players who have hidden their name on Play Cricket are not shown.
+  Figures: the club's player profiles to 2025/26 (former club database to 2020/21, Play Cricket from 2021/22), the 84th Annual Report for 2005/06, and Play Cricket for Vets, LOC, T20 and ECA sides from 2007/08 and for the current season. All Kew senior teams count, including the women's social teams from 2025/26; junior teams do not. Overs before 2021/22 are whole overs, as in the club's printed reports. Players who have hidden their name on Play Cricket are not shown.
 </div></footer>
 
 <script>
@@ -141,7 +141,7 @@ body[class*=v-] #top:has(.ph){display:block}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let P=[],META={},byK=new Map(),TOT=new Map(),CUR=0;
-const ORD=['Firsts','Seconds','Thirds','Fourths','Fifths','6ths (Juniors)','Veterans','LOC','ECA XI','Twenty20'];
+const ORD=['Firsts','Seconds','Thirds','Fourths','Fifths','6ths (Juniors)','Veterans','LOC','ECA XI','Twenty20',"Women's"];
 const team=(c,y)=>({Firsts:'1st XI',Seconds:'2nd XI',Thirds:'3rd XI',Fourths:'4th XI',Fifths:y>=2021?'Sunday XI':'5th XI','6ths (Juniors)':'6th XI (Juniors)',Veterans:'Vets',LOC:'LOC','ECA XI':'ECA XI',Twenty20:'T20'}[c]||c);
 const ssn=y=>y+'/'+String((y+1)%100).padStart(2,'0');
 const fmt=n=>n.toLocaleString('en-AU');
