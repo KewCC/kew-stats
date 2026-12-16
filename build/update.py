@@ -143,18 +143,28 @@ def main(close=False):
         # Play Cricket's team stats sometimes count a match twice, so take each player's
         # match count from their own match list (unique matches per counting team).
         seen = {}   # (player, label) -> set of match ids
+        inns_bat, inns_bowl = [], []   # single-innings bests for this season's leader boards
         for pid, player in alias_this.items():
             for m in get(f"{B}/scores/players/{pid}/match-performances?seasonId={s['id']}&{SUFFIX}") or []:
-                for tm in m.get('teams', []):
-                    if tm.get('id') in team_label:
-                        seen.setdefault((player, team_label[tm['id']]), set()).add(m['id'])
+                kew = [tm for tm in m.get('teams', []) if tm.get('id') in team_label]
+                for tm in kew:
+                    seen.setdefault((player, team_label[tm['id']]), set()).add(m['id'])
+                if not kew: continue
+                for bi in m.get('battingStatistics') or []:
+                    if bi.get('runsScored') is not None:
+                        inns_bat.append([player, bi['runsScored'], m['id']])
+                for wi in m.get('bowlingStatistics') or []:
+                    if (wi.get('wicketsTaken') or 0) > 0:
+                        inns_bowl.append([player, wi['wicketsTaken'], wi.get('runsConceded') or 0, m['id']])
+        inns_bat.sort(key=lambda x: -x[1]); inns_bowl.sort(key=lambda x: (-x[1], x[2]))
+        best = dict(hs=[x[:2] for x in inns_bat[:10]], bb=[x[:3] for x in inns_bowl[:10]])
         for player, rows in rows_by.items():
             for r in rows:
                 n = len(seen.get((player, r[1]), ()))
                 if n and n != r[2]:
                     r[2] = n
         cur = dict(season=year, alias={k: v for k, v in alias.items() if k not in base['alias']},
-                   new_players=new_players, rows=rows_by, check=check)
+                   new_players=new_players, rows=rows_by, check=check, best=best)
         save('build/current.json', cur)
 
     if close:
@@ -182,7 +192,8 @@ def main(close=False):
         f.write('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in out) + '\n]\n')
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=11)))
     save('data/meta.json', dict(updated=now.strftime('%-d %B %Y'), season=year, through=base['through'],
-                                order=ORDER, players=len(out), check=(cur or {}).get('check', [])), compact=False)
+                                order=ORDER, players=len(out), check=(cur or {}).get('check', []),
+                                best=(cur or {}).get('best', {})), compact=False)
     print(f"Wrote {len(out)} players; current season {year}/{str(year+1)[2:]} rows for {len(rows_by)} players.")
     for c in (cur or {}).get('check', []): print("CHECK:", c)
 
