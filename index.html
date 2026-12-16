@@ -101,6 +101,8 @@ body.v-honours .search,body.v-honours .stamp{display:none}
 body.v-honours #season{background:var(--pale);padding-top:0}
 body.v-honours footer.band{padding-top:0}
 body.v-honours,body.v-players{--bg:var(--pale);background:var(--pale)}
+body.v-honours .fig,body.v-players .fig,body.v-honours .seg button,body.v-players .seg button{background:#fff}
+body.v-honours .seg button[aria-pressed=true],body.v-players .seg button[aria-pressed=true]{background:#000}
 body.v-honours tr.curr td,body.v-honours tr.curr td:first-child,body.v-players tr.curr td,body.v-players tr.curr td:first-child{background:#fff}
 body[class*=v-] #top{display:none}
 body[class*=v-] #top:has(.ph){display:block}
@@ -226,7 +228,7 @@ function player(k){
     ${rk.length?`<div class="honours">${rk.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</div>`;
   const per=yrs.map(y=>({y,r:sum(rows.filter(r=>r[0]===y)).r}));
   const mx=Math.max(1,...per.map(x=>x.r));
-  const chart=yrs.length>1?`<h3 style="font-size:22px;font-weight:600">Runs by season</h3><div class="chart" role="img" aria-label="Runs scored each season">${per.map(x=>`<div class="${x.y===CUR?'cur':''}" style="height:${Math.max(1.5,x.r/mx*100)}%" data-t="${ssn(x.y)}: ${fmt(x.r)}"></div>`).join('')}</div><div class="axis"><span>${ssn(first)}</span><span>${ssn(last)}</span></div>`:'';
+  const chart=yrs.length>1?`<h3 style="font-size:22px;font-weight:600">Runs by season</h3><div class="chart" style="max-width:${yrs.length*56}px" role="img" aria-label="Runs scored each season">${per.map(x=>`<div class="${x.y===CUR?'cur':''}" style="height:${Math.max(1.5,x.r/mx*100)}%" data-t="${ssn(x.y)}: ${fmt(x.r)}"></div>`).join('')}</div><div class="axis" style="max-width:${yrs.length*56}px"><span>${ssn(first)}</span><span>${ssn(last)}</span></div>`:'';
   return `<section class="band"><div class="wrap">
     <div class="figs">
       <div class="fig"><b>${fmt(t.m)}</b><span>Matches</span></div>
