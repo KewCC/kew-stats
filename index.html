@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kew CC player records</title>
-<meta name="claude:search" content="Kew Cricket Club's player database: search any player who has played for the club and see their career batting and bowling, season by season and team by team. Honour boards rank the top ten for matches, innings, runs and wickets, with this season's leaders. Styled to match the club website, like a club stats database or cricket records archive.">
+<meta name="claude:search" content="Kew Cricket Club's player database: search any player who has played for the club and see their career batting and bowling, season by season and team by team. Honour boards rank the top ten for matches, runs and wickets, with this season's leaders. Styled to match the club website, like a club stats database or cricket records archive.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -164,7 +164,7 @@ function boardHTML(title,key,unit){
 function honoursHTML(){
   return `<section class="band pale"><div class="wrap">
     <div class="sec-h"><h2>Honour boards</h2></div>
-    <div class="boards">${boardHTML('Matches played','m')}${boardHTML('Runs scored','r')}${boardHTML('Wickets bowled','w')}${boardHTML('Innings','i')}</div>
+    <div class="boards">${boardHTML('Matches played','m')}${boardHTML('Runs scored','r')}${boardHTML('Wickets bowled','w')}</div>
     <p class="note"><span class="live">*</span> still playing. Every Kew senior team counts, including ${ssn(CUR)} to ${esc(META.updated)}. Ties go to the earlier debut.</p>
   </div></section>`;
 }
@@ -206,7 +206,7 @@ function seasonHTML(){
     </div></div></section>`;
 }
 function ranks(p){
-  const out=[];for(const [k,l] of [['m','matches'],['r','runs'],['w','wickets'],['i','innings']]){const i=top(k).indexOf(p);if(i>=0)out.push(`${['1st','2nd','3rd'][i]||(i+1)+'th'} all-time for ${l}`)}return out;
+  const out=[];for(const [k,l] of [['m','matches'],['r','runs'],['w','wickets']]){const i=top(k).indexOf(p);if(i>=0)out.push(`${['1st','2nd','3rd'][i]||(i+1)+'th'} all-time for ${l}`)}return out;
 }
 let view='season';
 function player(k){
@@ -255,7 +255,7 @@ function setTabs(h){$('#t-home').setAttribute('aria-current',h===''?'page':'fals
 const VIEW=(new URLSearchParams(location.search).get('view')||'').toLowerCase();
 const VT={season:['Current season','Every player\'s figures for this season, updated each Monday from Play Cricket.','Back to this season'],
   players:['Player Database','Search or browse every player who has turned out for Kew.','Back to all players'],
-  honours:['All-time honour boards','The club\'s top ten for matches, runs, wickets and innings, across every Kew senior team.','Back to the honour boards']};
+  honours:['All-time honour boards','The club\'s top ten for matches, runs and wickets, across every Kew senior team.','Back to the honour boards']};
 let BACK=['#','All players and honour boards'];
 if(VT[VIEW]){document.querySelector('#top h1').textContent=VT[VIEW][0];document.querySelector('#top p').textContent=VT[VIEW][1];document.querySelector('nav.tabs').hidden=true;BACK=['#',VT[VIEW][2]];document.body.classList.add('v-'+VIEW)}
 const TOPHTML=$('#top').innerHTML;
