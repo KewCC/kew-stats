@@ -1,0 +1,39 @@
+{
+ "_note": "Which Play Cricket teams count, and the XI label they get. Teams matching 'exclude' are skipped (juniors). A team that matches nothing is skipped and listed in the update log so someone can add it here.",
+ "org_id": "fc467989-8ad8-eb11-a7ad-2818780da0cc",
+ "rules": [
+  {
+   "match": "^1st XI$",
+   "label": "Firsts"
+  },
+  {
+   "match": "^2nd XI$",
+   "label": "Seconds"
+  },
+  {
+   "match": "^3rd XI$",
+   "label": "Thirds"
+  },
+  {
+   "match": "^4th XI$",
+   "label": "Fourths"
+  },
+  {
+   "match": "^Sunday",
+   "label": "Fifths"
+  },
+  {
+   "match": "(?i)over ?50|over ?40|o/?40|o/?50|vets|veterans",
+   "label": "Veterans"
+  },
+  {
+   "match": "^LOC",
+   "label": "LOC"
+  },
+  {
+   "match": "(?i)t20|twenty20",
+   "label": "Twenty20"
+  }
+ ],
+ "exclude": "(?i)^u ?\\d|under|\\d+[A-C]\\b|craig shield|iegc|academy|friday|handscombe|maxwell|murphy|trumble|crossland|^kew cc$"
+}

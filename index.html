@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kew CC player records</title>
+<meta name="claude:search" content="Kew Cricket Club's player records site: search any player who has played for the club and see their career batting and bowling, season by season and team by team. Live honour boards rank the top ten for matches, innings, runs and wickets, with this season's leaders. Like a club stats database or cricket records archive.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1222);--ink:light-dark(#15192b,#e9edf7);--soft:light-dark(#5a6178,#a3acc4);
+--navy:light-dark(#0b2a6b,#0b1d47);--navy2:light-dark(#12398c,#163170);--on:#ffffff;--onsoft:#c4d0ee;
+--red:light-dark(#c62828,#ff6b5e);--line:light-dark(#e3e6ee,#232c44);--tint:light-dark(#f3f5fa,#121a2f);--card:light-dark(#ffffff,#10182c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--navy);color:var(--on);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(24px,4vw,48px));position:relative;overflow:hidden}
+header .club{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--onsoft);font-weight:600}
+header h1{font-size:clamp(38px,6vw,64px);margin:14px 0 8px}
+header p{color:var(--onsoft);margin:0 0 22px;max-width:60ch}
+.ball{position:absolute;right:-60px;top:-40px;width:clamp(220px,32vw,400px);opacity:.95;pointer-events:none}
+@media(max-width:700px){.ball{opacity:.25}}
+.search{position:relative;max-width:640px}
+.search input{width:100%;font:500 18px Barlow,system-ui,sans-serif;padding:15px 18px 15px 48px;border-radius:12px;border:2px solid transparent;background:#fff;color:#15192b;outline:none}
+.search input:focus-visible{border-color:var(--red)}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:#5a6178}
+.results{list-style:none;margin:8px 0 0;padding:6px;background:var(--card);color:var(--ink);border-radius:12px;max-height:60vh;overflow:auto;box-shadow:0 14px 40px rgba(0,0,0,.25)}
+.results a{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:8px;text-decoration:none;min-height:44px;align-items:center}
+.results a:hover,.results a:focus-visible,.results a.sel{background:var(--tint);outline:none}
+.results small{color:var(--soft);white-space:nowrap}
+.stamp{margin-top:16px;font-size:14px;color:var(--onsoft)}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
+nav.tabs a{color:var(--on);text-decoration:none;padding:9px 16px;border-radius:999px;font-weight:600;background:rgba(255,255,255,.1);min-height:44px;display:inline-flex;align-items:center}
+nav.tabs a[aria-current=page]{background:var(--on);color:var(--navy)}
+.boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px}
+.board{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 10px}
+.board h2{font-size:26px;margin-bottom:8px}
+.board ol{list-style:none;margin:0;padding:0}
+.board li{display:grid;grid-template-columns:28px 64px 1fr;gap:8px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}
+.board li:first-child{border-top:0}
+.pos{color:var(--soft);font-variant-numeric:tabular-nums}
+.val{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.board a{text-decoration:none}.board a:hover{text-decoration:underline}
+.deb{color:var(--soft)}
+.live{color:var(--red);font-weight:700}
+.note{color:var(--soft);font-size:14px;margin-top:14px}
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.sec-h h2{font-size:clamp(28px,4vw,40px)}
+.alt{background:var(--tint)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:2px;background:var(--line);border-radius:14px;overflow:hidden;margin:22px 0}
+.fig{background:var(--card);padding:14px 16px}
+.fig b{display:block;font:700 clamp(28px,4vw,40px)/1 "Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.fig span{color:var(--soft);font-size:14px}
+.ph h1{font-size:clamp(36px,5.5vw,56px)}
+.meta{color:var(--onsoft);margin-top:8px}
+.badge{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:3px 10px;border-radius:999px;margin-left:8px;vertical-align:middle}
+.honours{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.honours span{background:rgba(255,255,255,.12);padding:5px 12px;border-radius:999px;font-size:14px}
+.chart{display:flex;align-items:flex-end;gap:3px;height:160px;padding-top:8px;border-bottom:1px solid var(--line)}
+.chart div{flex:1;background:var(--navy2);border-radius:3px 3px 0 0;position:relative;min-height:2px}
+.chart div.cur{background:var(--red)}
+.chart div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:var(--bg);font-size:13px;padding:3px 8px;border-radius:6px;margin-bottom:4px;z-index:2}
+.axis{display:flex;justify-content:space-between;color:var(--soft);font-size:13px;margin-top:4px}
+.seg{display:inline-flex;background:var(--tint);border-radius:999px;padding:4px;gap:4px}
+.seg button{font:600 15px Barlow,sans-serif;border:0;background:none;color:var(--ink);padding:8px 16px;border-radius:999px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.tw{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+td:nth-child(2){white-space:normal}
+thead th{font-weight:600;color:var(--soft);font-size:13px;border-bottom:2px solid var(--line)}
+thead tr.grp th{border-bottom:0;color:var(--ink);text-align:center;font-size:13px}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+tr.curr td:first-child{color:var(--red);font-weight:600}
+.tw td:first-child,.tw th:first-child{position:sticky;left:0;background:var(--bg);z-index:1}
+@media(max-width:600px){.tw table{font-size:13px}.tw th,.tw td{padding:7px 8px}td:nth-child(2){white-space:nowrap}}
+.back{color:var(--onsoft);text-decoration:none;font-weight:600;display:inline-flex;min-height:44px;align-items:center}
+.empty{padding:40px 0;color:var(--soft)}
+footer.band{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}.stack tr.tot td{border-top:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+body.embed header,body.embed footer,body.embed #season{display:none}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <svg class="ball" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="g" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="#e0473c"/><stop offset="1" stop-color="#7d1410"/></radialGradient></defs><circle cx="100" cy="100" r="92" fill="url(#g)"/><path d="M40 30c40 40 40 100 0 140M160 30c-40 40-40 100 0 140" fill="none" stroke="#f6e7d0" stroke-width="3" stroke-dasharray="6 6" opacity=".85"/><path d="M47 34c36 38 36 94 0 132M153 34c-36 38-36 94 0 132" fill="none" stroke="#f6e7d0" stroke-width="2" opacity=".5"/></svg>
+  <div class="wrap">
+    <a class="club" href="#">Kew Cricket Club</a>
+    <div id="top">
+      <h1>Player records</h1>
+      <p>Every player who has turned out for Kew, with career and season-by-season figures across all teams.</p>
+    </div>
+    <div class="search" role="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="q" type="search" placeholder="Search a player, e.g. Padbury" autocomplete="off" aria-label="Search players" aria-controls="res">
+      <ul id="res" class="results" hidden></ul>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#" id="t-home">Honour boards</a>
+      <a href="#season" id="t-season">This season</a>
+    </nav>
+    <div class="stamp" id="stamp">Loading player records…</div>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<footer class="band"><div class="wrap">
+  Figures: the club's player profiles to 2025/26 (former club database to 2020/21, Play Cricket from 2021/22), the 84th Annual Report for 2005/06, and Play Cricket for Vets, LOC, T20 and ECA sides from 2007/08 and for the current season. All Kew senior teams count; junior teams do not. Overs before 2021/22 are whole overs, as in the club's printed reports. Players who have hidden their name on Play Cricket are not shown.
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let P=[],META={},byK=new Map(),TOT=new Map(),CUR=0;
+const ORD=['Firsts','Seconds','Thirds','Fourths','Fifths','6ths (Juniors)','Veterans','LOC','ECA XI','Twenty20'];
+const team=(c,y)=>({Firsts:'1st XI',Seconds:'2nd XI',Thirds:'3rd XI',Fourths:'4th XI',Fifths:y>=2021?'Sunday XI':'5th XI','6ths (Juniors)':'6th XI (Juniors)',Veterans:'Vets',LOC:'LOC','ECA XI':'ECA XI',Twenty20:'T20'}[c]||c);
+const ssn=y=>y+'/'+String((y+1)%100).padStart(2,'0');
+const fmt=n=>n.toLocaleString('en-AU');
+const avg=(r,d)=>d>0?(r/d).toFixed(2):'–';
+const ov=b=>b?fmt(Math.floor(b/6))+'.'+(b%6):'–';
+function sum(rows){const t={m:0,i:0,no:0,r:0,hs:0,b:0,md:0,rc:0,w:0};for(const x of rows){t.m+=x[2];t.i+=x[3];t.no+=x[4];t.r+=x[5];t.hs=Math.max(t.hs,x[6]);t.b+=x[7];t.md+=x[8];t.rc+=x[9];t.w+=x[10]}return t}
+const nm=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z, ]/g,'');
+const label=p=>`${p[2]} (${p[3]})`;
+
+async function load(){
+  try{
+    const [pr,mr]=await Promise.all([fetch('data/players.json'),fetch('data/meta.json')]);
+    P=await pr.json(); META=await mr.json();
+  }catch(e){$('#stamp').textContent='The player records could not be loaded. Please refresh the page.';return}
+  CUR=META.season;
+  for(const p of P){byK.set(p[1],p);TOT.set(p[0],sum(p[4]))}
+  $('#stamp').textContent=`${fmt(P.length)} players · updated ${META.updated} · ${ssn(CUR)} figures from Play Cricket`;
+  route();
+}
+const playing=p=>p[4].some(r=>r[0]===CUR);
+function top(key,n=10){
+  return P.filter(p=>TOT.get(p[0])[key]>0).sort((a,b)=>TOT.get(b[0])[key]-TOT.get(a[0])[key]||a[3]-b[3]).slice(0,n);
+}
+function boardHTML(title,key,unit){
+  const rows=top(key).map((p,i)=>`<li><span class="pos">${i+1}</span><span class="val">${fmt(TOT.get(p[0])[key])}${playing(p)?'<span class="live">*</span>':''}</span><a href="#player-${p[1]}">${esc(p[2])} <span class="deb">(${p[3]})</span></a></li>`).join('');
+  return `<section class="board"><h2>${title}</h2><ol>${rows}</ol></section>`;
+}
+function home(){
+  return `<section class="band"><div class="wrap">
+    <div class="sec-h"><h2>Honour boards</h2></div>
+    <div class="boards">${boardHTML('Matches played','m')}${boardHTML('Runs scored','r')}${boardHTML('Wickets','w')}${boardHTML('Innings','i')}</div>
+    <p class="note"><span class="live">*</span> still playing. Every Kew senior team counts, including ${ssn(CUR)} to ${esc(META.updated)}. Ties go to the earlier debut.</p>
+  </div></section>${seasonHTML()}`;
+}
+function seasonHTML(){
+  const cur=P.filter(playing).map(p=>({p,t:sum(p[4].filter(r=>r[0]===CUR))}));
+  const list=(k,f)=>cur.filter(x=>x.t[k]>0).sort((a,b)=>b.t[k]-a.t[k]||a.p[2].localeCompare(b.p[2])).slice(0,10).map((x,i)=>`<li><span class="pos">${i+1}</span><span class="val">${f(x.t)}</span><a href="#player-${x.p[1]}">${esc(x.p[2])}</a></li>`).join('');
+  return `<section class="band alt" id="season"><div class="wrap">
+    <div class="sec-h"><h2>${ssn(CUR)} season so far</h2><span class="deb">${fmt(cur.length)} players have played</span></div>
+    <div class="boards">
+      <section class="board"><h2>Most runs</h2><ol>${list('r',t=>fmt(t.r))}</ol></section>
+      <section class="board"><h2>Most wickets</h2><ol>${list('w',t=>t.w)}</ol></section>
+      <section class="board"><h2>Most matches</h2><ol>${list('m',t=>t.m)}</ol></section>
+    </div></div></section>`;
+}
+function ranks(p){
+  const out=[];for(const [k,l] of [['m','matches'],['r','runs'],['w','wickets'],['i','innings']]){const i=top(k).indexOf(p);if(i>=0)out.push(`${['1st','2nd','3rd'][i]||(i+1)+'th'} all-time for ${l}`)}return out;
+}
+let view='season';
+function player(k){
+  const p=byK.get(k); if(!p) return `<section class="band"><div class="wrap empty">That player could not be found.</div></section>`;
+  const t=TOT.get(p[0]),rows=p[4],yrs=[...new Set(rows.map(r=>r[0]))].sort((a,b)=>a-b);
+  const first=yrs[0],last=yrs[yrs.length-1];
+  const rk=ranks(p);
+  document.title=`${p[2]} - Kew CC player records`;
+  $('#top').innerHTML=`<div class="ph"><a class="back" href="#">← Honour boards</a><h1>${esc(p[2])}${playing(p)?'<span class="badge">Playing '+ssn(CUR)+'</span>':''}</h1>
+    <div class="meta">Debut ${p[3]} · ${yrs.length} season${yrs.length===1?'':'s'}${yrs.length?`, ${ssn(first)} to ${ssn(last)}`:''} · Player ID ${esc(p[1])}</div>
+    ${rk.length?`<div class="honours">${rk.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</div>`;
+  const per=yrs.map(y=>({y,r:sum(rows.filter(r=>r[0]===y)).r}));
+  const mx=Math.max(1,...per.map(x=>x.r));
+  const chart=yrs.length>1?`<h3 style="font-size:24px;margin-top:8px">Runs by season</h3><div class="chart" role="img" aria-label="Runs scored each season">${per.map(x=>`<div class="${x.y===CUR?'cur':''}" style="height:${Math.max(1.5,x.r/mx*100)}%" data-t="${ssn(x.y)}: ${fmt(x.r)}"></div>`).join('')}</div><div class="axis"><span>${ssn(first)}</span><span>${ssn(last)}</span></div>`:'';
+  return `<section class="band"><div class="wrap">
+    <div class="figs">
+      <div class="fig"><b>${fmt(t.m)}</b><span>Matches</span></div>
+      <div class="fig"><b>${fmt(t.r)}</b><span>Runs</span></div>
+      <div class="fig"><b>${t.hs}</b><span>High score</span></div>
+      <div class="fig"><b>${avg(t.r,t.i-t.no)}</b><span>Batting average</span></div>
+      <div class="fig"><b>${fmt(t.w)}</b><span>Wickets</span></div>
+      <div class="fig"><b>${avg(t.rc,t.w)}</b><span>Bowling average</span></div>
+    </div>
+    ${chart}
+    <div class="sec-h" style="margin-top:32px"><h2>Career record</h2>
+      <div class="seg" role="group" aria-label="Group by"><button id="v-season" aria-pressed="${view==='season'}">By season</button><button id="v-team" aria-pressed="${view==='team'}">By team</button></div></div>
+    <div class="tw" id="tbl">${table(p)}</div>
+  </div></section>`;
+}
+function table(p){
+  const rows=p[4];
+  const head=`<thead><tr class="grp"><th></th><th></th><th colspan="6">Batting</th><th colspan="5">Bowling</th></tr><tr><th>${view==='season'?'Season':'Team'}</th><th>${view==='season'?'Teams':'Seasons'}</th><th>Mat</th><th>Inn</th><th>NO</th><th>Runs</th><th>HS</th><th>Bat avg</th><th>Overs</th><th>Mdns</th><th>Conceded</th><th>Wkts</th><th>Bowl avg</th></tr></thead>`;
+  const line=(a,b,t,cls='')=>`<tr class="${cls}"><td>${a}</td><td>${b}</td><td>${t.m}</td><td>${t.i||''}</td><td>${t.i?t.no:''}</td><td>${t.i?fmt(t.r):''}</td><td>${t.i||t.hs?t.hs:''}</td><td>${t.i?avg(t.r,t.i-t.no):''}</td><td>${t.b?ov(t.b):''}</td><td>${t.b?t.md:''}</td><td>${t.b||t.rc?fmt(t.rc):''}</td><td>${t.b||t.w?t.w:''}</td><td>${t.b||t.w?avg(t.rc,t.w):''}</td></tr>`;
+  let body='';
+  if(view==='season'){
+    const yrs=[...new Set(rows.map(r=>r[0]))].sort((a,b)=>a-b);
+    body=yrs.map(y=>{const rs=rows.filter(r=>r[0]===y);return line(ssn(y),esc(rs.map(r=>team(r[1],y)).join(', ')),sum(rs),y===CUR?'curr':'')}).join('');
+  }else{
+    const tl=r=>team(r[1],r[0]);
+    const groups=[...new Set(rows.map(tl))].sort((a,b)=>{const ia=ORD.indexOf(rows.find(r=>tl(r)===a)[1]),ib=ORD.indexOf(rows.find(r=>tl(r)===b)[1]);return ia-ib||a.localeCompare(b)});
+    body=groups.map(g=>{const rs=rows.filter(r=>tl(r)===g),ys=rs.map(r=>r[0]);const a=Math.min(...ys),b=Math.max(...ys);return line(esc(g),`${rs.length} · ${a===b?ssn(a):ssn(a)+'–'+ssn(b)}`,sum(rs))}).join('');
+  }
+  return `<table>${head}<tbody>${body}${line('Career','',sum(rows),'tot')}</tbody></table>`;
+}
+function setTabs(h){$('#t-home').setAttribute('aria-current',h===''?'page':'false');$('#t-season').setAttribute('aria-current',h==='season'?'page':'false')}
+const TOPHTML=$('#top').innerHTML;
+function route(){
+  if(!P.length) return;
+  const h=location.hash.slice(1);
+  const m=h.match(/^player-(\d+)$/);
+  document.body.classList.toggle('embed',h==='board');
+  if(m){$('#main').innerHTML=player(m[1]);setTabs('x');window.scrollTo(0,0)}
+  else{ $('#top').innerHTML=TOPHTML;document.title='Kew CC player records';$('#main').innerHTML=home();setTabs(h==='season'?'season':'');
+    if(h==='season')$('#season').scrollIntoView(); else window.scrollTo(0,0)}
+  if(h==='board') document.querySelectorAll('.board a').forEach(a=>{a.target='_blank'});
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#v-season,#v-team'); if(!b) return;
+  view=b.id==='v-team'?'team':'season';
+  const k=location.hash.match(/player-(\d+)/)[1];
+  $('#tbl').innerHTML=table(byK.get(k));
+  $('#v-season').setAttribute('aria-pressed',view==='season');$('#v-team').setAttribute('aria-pressed',view==='team');
+});
+window.addEventListener('hashchange',()=>{hide();route()});
+// search
+const q=$('#q'),res=$('#res');let sel=-1;
+function hide(){res.hidden=true;sel=-1}
+q.addEventListener('input',()=>{
+  const toks=nm(q.value).split(/[ ,]+/).filter(Boolean);
+  if(!toks.length){hide();return}
+  const hits=P.filter(p=>{const n=nm(p[2]);return toks.every(t=>n.split(/[ ,]+/).some(w=>w.startsWith(t)))})
+    .sort((a,b)=>TOT.get(b[0]).m-TOT.get(a[0]).m).slice(0,40);
+  res.innerHTML=hits.length?hits.map(p=>{const t=TOT.get(p[0]);return `<li><a href="#player-${p[1]}"><span>${esc(p[2])} <span class="deb">(${p[3]})</span></span><small>${fmt(t.m)} mat · ${fmt(t.r)} runs · ${fmt(t.w)} wkts</small></a></li>`}).join(''):'<li class="empty" style="padding:12px">No player matches that name.</li>';
+  res.hidden=false;sel=-1;
+});
+q.addEventListener('keydown',e=>{
+  const as=[...res.querySelectorAll('a')];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!as.length)return;sel=(sel+(e.key==='ArrowDown'?1:-1)+as.length)%as.length;as.forEach((a,i)=>a.classList.toggle('sel',i===sel));as[sel].scrollIntoView({block:'nearest'})}
+  else if(e.key==='Enter'&&as.length){e.preventDefault();location.hash=as[Math.max(sel,0)].getAttribute('href').slice(1);q.value='';hide();q.blur()}
+  else if(e.key==='Escape'){hide()}
+});
+res.addEventListener('click',e=>{if(e.target.closest('a')){q.value='';hide()}});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))hide()});
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');c.dataset.l=t.rows[1].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+load();
+}
+</script>
+</body>
+</html>
