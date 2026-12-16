@@ -153,7 +153,7 @@ const label=p=>`${p[2]} (${p[3]})`;
 
 async function load(){
   try{
-    const [pr,mr]=await Promise.all([fetch('data/players.json'),fetch('data/meta.json')]);
+    const [pr,mr]=await Promise.all([fetch('data/players.json',{cache:'no-cache'}),fetch('data/meta.json',{cache:'no-cache'})]);
     P=await pr.json(); META=await mr.json();
   }catch(e){$('#stamp').textContent='The player records could not be loaded. Please refresh the page.';return}
   CUR=META.season;
