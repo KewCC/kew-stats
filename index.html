@@ -103,7 +103,7 @@ body.v-honours .search,body.v-honours .stamp{display:none}
 body.v-honours #season{background:var(--pale);padding-top:0}
 body.v-honours footer.band{padding-top:0}
 body.v-home footer.band{display:none}
-body.v-home #season{padding-top:clamp(32px,4vw,56px)}
+body.v-home #season{padding-top:clamp(32px,4vw,56px);padding-bottom:4px}
 body.v-home #juniors{padding-top:clamp(28px,3vw,44px)}
 .more{padding-top:8px}.more .wrap{display:flex;gap:10px;flex-wrap:wrap}
 .more a{font:500 14.5px Poppins,system-ui,sans-serif;text-decoration:none;padding:12px 26px;border-radius:300px;background:#000;color:#fff;min-height:44px;display:inline-flex;align-items:center}
@@ -166,7 +166,7 @@ async function load(){
   }catch(e){$('#stamp').textContent='The player records could not be loaded. Please refresh the page.';return}
   CUR=META.season;
   for(const p of P){byK.set(p[1],p);TOT.set(p[0],sum(p[4]))}
-  $('#stamp').textContent=`${fmt(P.length)} players · updated ${META.updated} · ${ssn(CUR)} figures from Play Cricket`;
+  $('#stamp').textContent=`${fmt(P.length)} players · updated ${META.updated} · ${ssn(CUR)} figures from Play Cricket · typically updated within a week of the last game of each round.`;
   route();
 }
 const playing=p=>p[4].some(r=>r[0]===CUR);
@@ -182,7 +182,7 @@ function honoursHTML(){
   return `<section class="band pale"><div class="wrap">
     <div class="sec-h"><h2>${VIEW==='honours'?'All-Time':'Honour boards'}</h2></div>
     <div class="boards">${boardHTML('Matches played','m')}${boardHTML('Runs scored','r')}${boardHTML('Wickets bowled','w')}</div>
-    <p class="note"><span class="live">*</span> still playing. Every Kew senior team counts, including ${ssn(CUR)} to ${esc(META.updated)}. Ties go to the earlier debut.</p>
+    <p class="note"><span class="live">*</span> still playing. Every Kew senior team counts, including ${ssn(CUR)} to ${esc(META.updated)}. Ties go to the earlier debut. Typically updated within a week of the last game of each round.</p>
   </div></section>`;
 }
 function home(){ return honoursHTML()+seasonHTML(); }
@@ -225,7 +225,7 @@ function juniorsHTML(){
       <section class="board"><h2>Most runs</h2>${bh('Runs')}<ol>${top(5,x=>fmt(x[5]))}</ol></section>
       <section class="board"><h2>Most wickets</h2>${bh('Wickets')}<ol>${top(10,x=>x[10])}</ol></section>
       <div class="pair"><section class="board"><h2>Highest score</h2>${bh('Score')}<ol>${best('hs',x=>x[2])}</ol></section><section class="board"><h2>Best bowling</h2>${bh('Figures')}<ol>${best('bb',x=>x[2]+'/'+x[3])}</ol></section></div>
-    </div><p class="note">Age group shown after each name. Junior games don't count towards the club's senior records.</p></div></section>`;
+    </div><p class="note">Age group shown after each name. Junior games don't count towards the club's senior records. Typically updated within a week of the last game of each round.</p></div></section>`;
 }
 function seasonHTML(){
   const cur=P.filter(playing).map(p=>({p,t:sum(p[4].filter(r=>r[0]===CUR))}));
@@ -237,7 +237,7 @@ function seasonHTML(){
       <section class="board"><h2>Most runs</h2><div class="bh"><span>Pos</span><span>Runs</span><span>Name</span></div><ol>${list('r',t=>fmt(t.r))}</ol></section>
       <section class="board"><h2>Most wickets</h2><div class="bh"><span>Pos</span><span>Wickets</span><span>Name</span></div><ol>${list('w',t=>t.w)}</ol></section>
       <div class="pair"><section class="board"><h2>Highest score</h2><div class="bh"><span>Pos</span><span>Score</span><span>Name</span></div><ol>${best('hs',x=>x[1])}</ol></section><section class="board"><h2>Best bowling</h2><div class="bh"><span>Pos</span><span>Figures</span><span>Name</span></div><ol>${best('bb',x=>x[1]+'/'+x[2])}</ol></section></div>
-    </div></div></section>`;
+    </div><p class="note">Last updated ${esc(META.updated)}. Typically updated within a week of the last game of each round.</p></div></section>`;
 }
 function ranks(p){
   const out=[];for(const [k,l] of [['m','matches'],['r','runs'],['w','wickets']]){const i=top(k).indexOf(p);if(i>=0)out.push(`${['1st','2nd','3rd'][i]||(i+1)+'th'} all-time for ${l}`)}return out;
@@ -304,7 +304,7 @@ function route(){
   if(m){$('#main').innerHTML=player(m[1]);setTabs('x');window.scrollTo(0,0);return}
   $('#top').innerHTML=TOPHTML;document.title=VT[VIEW]?VT[VIEW][0]+' - Kew Cricket Club':'Kew CC player records';
   if(VIEW==='honours') $('#main').innerHTML=honoursHTML()+seasonHTML();
-  else if(VIEW==='home') $('#main').innerHTML=seasonHTML()+juniorsHTML()+`<div class="band more"><div class="wrap"><a href="https://www.kewcc.com.au/honour-board" target="_top">See the full honour board</a><a class="alt" href="https://www.kewcc.com.au/player-database" target="_top">Search the player database</a></div></div>`;
+  else if(VIEW==='home') $('#main').innerHTML=seasonHTML()+`<div class="band more"><div class="wrap"><a href="https://www.kewcc.com.au/honour-board" target="_top">See the full honour board</a><a class="alt" href="https://www.kewcc.com.au/player-database" target="_top">Search the player database</a></div></div>`+juniorsHTML();
   else if(VIEW==='season') $('#main').innerHTML=seasonFull();
   else if(VIEW==='players') $('#main').innerHTML=browseHTML(lastLetter);
   else {$('#main').innerHTML=home();setTabs(h==='season'?'season':'');if(h==='season'){$('#season').scrollIntoView();return}}
