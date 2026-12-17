@@ -102,6 +102,11 @@ body.v-honours header.band:not(:has(.ph)){display:none}
 body.v-honours .search,body.v-honours .stamp{display:none}
 body.v-honours #season{background:var(--pale);padding-top:0}
 body.v-honours footer.band{padding-top:0}
+body.v-home footer.band{display:none}
+body.v-home #season{padding-top:clamp(32px,4vw,56px)}
+.more{padding-top:8px}.more .wrap{display:flex;gap:10px;flex-wrap:wrap}
+.more a{font:500 14.5px Poppins,system-ui,sans-serif;text-decoration:none;padding:12px 26px;border-radius:300px;background:#000;color:#fff;min-height:44px;display:inline-flex;align-items:center}
+.more a.alt{background:#fff;color:#000}
 body.v-honours,body.v-players{--bg:var(--pale);background:var(--pale)}
 body.v-honours .honours span,body.v-players .honours span,body.v-honours .fig,body.v-players .fig,body.v-honours .seg button,body.v-players .seg button{background:#fff}
 body.v-honours .seg button[aria-pressed=true],body.v-players .seg button[aria-pressed=true]{background:#000}
@@ -266,9 +271,10 @@ function setTabs(h){$('#t-home').setAttribute('aria-current',h===''?'page':'fals
 const VIEW=(new URLSearchParams(location.search).get('view')||'').toLowerCase();
 const VT={season:['Current season','Every player\'s figures for this season, updated each Monday from Play Cricket.','Back to this season'],
   players:['Player Database','Search or browse every player who has turned out for Kew.','Back to all players'],
+  home:['This season','','Back to this season'],
   honours:['All-time honour boards','The club\'s top ten for matches, runs and wickets, across every Kew senior team.','Back to the honour boards']};
 let BACK=['#','All players and honour boards'];
-if(VT[VIEW]){document.querySelector('#top h1').textContent=VT[VIEW][0];document.querySelector('#top p').textContent=VT[VIEW][1];document.querySelector('nav.tabs').hidden=true;BACK=['#',VT[VIEW][2]];document.body.classList.add('v-'+VIEW)}
+if(VT[VIEW]){document.querySelector('#top h1').textContent=VT[VIEW][0];document.querySelector('#top p').textContent=VT[VIEW][1];document.querySelector('nav.tabs').hidden=true;BACK=['#',VT[VIEW][2]];document.body.classList.add('v-'+VIEW);if(VIEW==='home')document.body.classList.add('v-honours')}
 const TOPHTML=$('#top').innerHTML;
 let lastLetter='A';
 function route(){
@@ -280,6 +286,7 @@ function route(){
   if(m){$('#main').innerHTML=player(m[1]);setTabs('x');window.scrollTo(0,0);return}
   $('#top').innerHTML=TOPHTML;document.title=VT[VIEW]?VT[VIEW][0]+' - Kew Cricket Club':'Kew CC player records';
   if(VIEW==='honours') $('#main').innerHTML=honoursHTML()+seasonHTML();
+  else if(VIEW==='home') $('#main').innerHTML=seasonHTML()+`<div class="band more"><div class="wrap"><a href="https://www.kewcc.com.au/honour-board" target="_top">See the full honour board</a><a class="alt" href="https://www.kewcc.com.au/player-database" target="_top">Search the player database</a></div></div>`;
   else if(VIEW==='season') $('#main').innerHTML=seasonFull();
   else if(VIEW==='players') $('#main').innerHTML=browseHTML(lastLetter);
   else {$('#main').innerHTML=home();setTabs(h==='season'?'season':'');if(h==='season'){$('#season').scrollIntoView();return}}
