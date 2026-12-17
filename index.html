@@ -227,7 +227,7 @@ function player(k){
   const rk=ranks(p);
   document.title=`${p[2]} - Kew CC player records`;
   $('#top').innerHTML=`<div class="ph"><a class="back" href="${BACK[0]}">← ${BACK[1]}</a><h1>${esc(p[2])}${playing(p)?'<span class="badge">Playing '+ssn(CUR)+'</span>':''}</h1>
-    <div class="meta">Debut ${p[3]} · ${yrs.length} season${yrs.length===1?'':'s'}${yrs.length?`, ${ssn(first)} to ${ssn(last)}`:''} · Player ID ${esc(p[1])}</div>
+    <div class="meta">Debut ${p[3]} · ${yrs.length} season${yrs.length===1?'':'s'}${yrs.length?`, ${ssn(first)} to ${ssn(last)}`:''}</div>
     ${rk.length?`<div class="honours">${rk.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</div>`;
   const per=yrs.map(y=>{const t=sum(rows.filter(r=>r[0]===y));return {y,r:t.r,w:t.w}});
   const bars=(title,k,unit)=>{const mx=Math.max(1,...per.map(x=>x[k]));return `<div><h3 style="font-size:22px;font-weight:600">${title}</h3><div class="chart" style="max-width:${yrs.length*56}px" role="img" aria-label="${unit} each season">${per.map(x=>`<div class="${x.y===CUR?'cur':''}" style="height:${Math.max(1.5,x[k]/mx*100)}%" data-t="${ssn(x.y)}: ${fmt(x[k])}"></div>`).join('')}</div><div class="axis" style="max-width:${yrs.length*56}px"><span>${ssn(first)}</span><span>${ssn(last)}</span></div></div>`};
