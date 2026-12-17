@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Kew Cricket Club's player database: search any player who has played for the club and see their career batting and bowling, season by season and team by team. Honour boards rank the top ten for matches, runs and wickets, with this season's leaders. Styled to match the club website, like a club stats database or cricket records archive.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#ffffff;--ink:#000000;--soft:#5c6670;--navy:#162533;--sky:#98c7eb;--pale:#eaf1f6;--line:rgba(0,0,0,.12)}
 *{box-sizing:border-box;min-width:0}
@@ -102,6 +102,9 @@ body.v-honours header.band:not(:has(.ph)){display:none}
 body.v-honours .search,body.v-honours .stamp{display:none}
 body.v-honours #season{background:var(--pale);padding-top:0}
 body.v-honours footer.band{padding-top:0}
+body.v-honours:not(.v-home) main .sec-h h2{font-weight:800;letter-spacing:-.01em}
+body.v-honours:not(.v-home) .board h2{font-weight:800}
+body.v-honours:not(.v-home) .bh{font-weight:700}
 body.v-home footer.band{display:none}
 body.v-home #season{padding-top:clamp(32px,4vw,56px);padding-bottom:4px}
 body.v-home #juniors{padding-top:clamp(28px,3vw,44px)}
