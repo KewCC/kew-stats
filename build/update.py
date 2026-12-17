@@ -87,6 +87,45 @@ def combine(rows):
     return sorted(g.values(), key=lambda r: (r[0], ORDER.index(r[1]) if r[1] in ORDER else 99))
 
 
+def juniors(org, s, year, teams, cfg):
+    """This season's junior (ECA U9-U16) leaders - kept separate from the senior records."""
+    rx = cfg.get('junior_grade', r'(?i)\bU ?(9|1[0-6])(?!\d)'); skip = cfg.get('junior_exclude', r'(?i)craig')
+    jt = {}
+    for t in teams:
+        g = (t.get('grade') or {}).get('name', '') or ''
+        m = re.search(rx, g)
+        if m and not re.search(skip, g + ' ' + (t.get('name') or '')): jt[t['id']] = 'U' + m.group(1)
+    agg, names, lab_m = {}, {}, {}
+    for tid, lab in jt.items():
+        bat = {p['id']: p for p in stats('batting', org, s['id'], tid)}
+        bowl = {p['id']: p for p in stats('bowling', org, s['id'], tid)}
+        for pid in set(bat) | set(bowl):
+            rec = bat.get(pid) or bowl.get(pid); nm = norm(rec['name']); sn, _, gn = nm.partition(', '); nm = sn + (', ' + gn[:1].upper() + gn[1:] if gn else '')
+            if set(nm.replace(',', '').replace(' ', '')) <= {'*'}: continue
+            b = bat.get(pid, {}).get('statistics') or {}; w = bowl.get(pid, {}).get('statistics') or {}
+            m = max(b.get('matches', 0), w.get('matches', 0))
+            a = agg.setdefault(pid, [0] * 9); names[pid] = nm
+            for i, v in enumerate([m, b.get('battingInnings', 0), b.get('battingNotOuts', 0), b.get('battingAggregate', 0), 0,
+                                   w.get('bowlingBalls', 0), w.get('bowlingMaidens', 0), w.get('bowlingRuns', 0), w.get('bowlingWickets', 0)]):
+                a[i] += v or 0
+            a[4] = max(a[4], b.get('battingHighScore', 0) or 0)
+            if m > lab_m.get(pid, (-1, ''))[0]: lab_m[pid] = (m, lab)
+    hs, bb = [], []
+    for pid in agg:
+        for m in get(f"{B}/scores/players/{pid}/match-performances?seasonId={s['id']}&{SUFFIX}") or []:
+            if not any(tm.get('id') in jt for tm in m.get('teams', [])): continue
+            for bi in m.get('battingStatistics') or []:
+                if bi.get('runsScored') is not None: hs.append([pid, bi['runsScored']])
+            for wi in m.get('bowlingStatistics') or []:
+                if (wi.get('wicketsTaken') or 0) > 0: bb.append([pid, wi['wicketsTaken'], wi.get('runsConceded') or 0])
+    hs.sort(key=lambda x: -x[1]); bb.sort(key=lambda x: (-x[1], x[2]))
+    P = lambda pid: [names[pid], lab_m[pid][1]]
+    save('data/juniors.json', dict(season=year, teams=sorted(set(jt.values()), key=lambda x: int(x[1:])),
+                                   players=[P(pid) + agg[pid] for pid in agg],
+                                   best=dict(hs=[P(x[0]) + x[1:] for x in hs[:10]], bb=[P(x[0]) + x[1:] for x in bb[:10]])))
+    print(f"Juniors: {len(agg)} players from {len(jt)} teams.")
+
+
 def main(close=False):
     base = load('build/base.json'); cfg = load('build/teams.json')
     cur = load('build/current.json', {}) or {}
@@ -172,6 +211,9 @@ def main(close=False):
         cur = dict(season=year, alias={k: v for k, v in alias.items() if k not in base['alias']},
                    new_players=new_players, rows=rows_by, check=check, best=best)
         save('build/current.json', cur)
+        if not close:
+            try: juniors(org, s, year, teams, cfg)
+            except Exception as e: print('Juniors update failed:', e)
 
     if close:
         if not rows_by:
