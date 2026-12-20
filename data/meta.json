@@ -1,5 +1,5 @@
 {
- "updated": "17 December 2026",
+ "updated": "21 December 2026",
  "season": 2026,
  "through": 2025,
  "order": [
@@ -15,8 +15,11 @@
   "Twenty20",
   "Women's"
  ],
- "players": 2247,
- "check": [],
+ "players": 2249,
+ "check": [
+  "New player added: Patel, Ananya (Kew CC) - check they are not an existing player under another name",
+  "New player added: Hamley, Hugo (4th XI) - check they are not an existing player under another name"
+ ],
  "best": {
   "hs": [
    [
